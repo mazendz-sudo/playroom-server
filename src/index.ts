@@ -11,7 +11,7 @@ const apiKey = process.env.LIVEKIT_API_KEY || 'devkey';
 const apiSecret = process.env.LIVEKIT_API_SECRET || 'secret';
 
 const livekitSvc = new RoomServiceClient(livekitHttpUrl, apiKey, apiSecret);
-
+const roomName = 'AB12CD';
 const engine = new WerewolfEngine();
 const clients = new Map<string, WebSocket>();
 
