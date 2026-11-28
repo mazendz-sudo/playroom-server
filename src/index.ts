@@ -12,6 +12,7 @@ const apiSecret = process.env.LIVEKIT_API_SECRET || 'secret';
 
 const livekitSvc = new RoomServiceClient(livekitHttpUrl, apiKey, apiSecret);
 const roomName = 'AB12CD';
+
 const engine = new WerewolfEngine();
 const clients = new Map<string, WebSocket>();
 
@@ -23,16 +24,21 @@ function broadcast(op: string, d: unknown) {
 }
 
 engine.on('phase', ({ phase, endsAt, round }) => {
-  broadcast('ww.phase', { phase, endsAt, round });
+  if (phase === 'NIGHT') {
+    broadcast('mw.phase', { phase, endsAt, round });
+  }
+  if (phase === 'DISCUSSION') {
+    broadcast('mw.phase', { phase, endsAt, round });
+  }
 });
 
 engine.on('deaths', d => broadcast('ww.deaths', d));
 engine.on('vote.tally', d => broadcast('ww.vote.tally', d));
-engine.on('ended', d => broadcast('ww.ended', d));
+engine.on('ended', d => broadcast('mw.ended', d));
 engine.on('role', ({ userId, role }) => {
   const ws = clients.get(userId);
   if (ws?.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ v: 1, op: 'ww.your_role', d: { role } }));
+    ws.send(JSON.stringify({ v: 1, op: 'mw.your_role', d: { role } }));
   }
 });
 
@@ -48,10 +54,10 @@ wss.on('connection', (ws) => {
         ws.send(JSON.stringify({ op: 'room.state', d: engine.snapshotFor(userId) }));
       } else if (msg.op === 'room.start') {
         engine.start({ WEREWOLF: 1, SEER: 1, PROTECTOR: 1 });
-      } else if (msg.op === 'ww.night.action') {
-        engine.nightAction(userId, msg.d?.target);
-      } else if (msg.op === 'ww.vote') {
-        engine.vote(userId, msg.d?.target);
+      } else if (msg.op === 'mw.night.action') {
+        engine.nightAction(userId, msg.d7.target);
+      } else if (msg.op === 'mw.vote') {
+        engine.vote(userId, msg.d7.target);
       }
     } catch (err: any) {
       ws.send(JSON.stringify({ op: 'error', d: { code: err.message } }));
