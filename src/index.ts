@@ -1,7 +1,6 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { RoomServiceClient } from 'livekit-server-sdk';
 import { WerewolfEngine } from './domain/werewolf/engine';
-import { VoiceDirector } from './infra/voice-director';
 
 const PORT = Number(process.env.PORT) || 8080;
 const wss = new WebSocketServer({ port: PORT });
@@ -14,7 +13,6 @@ const apiSecret = process.env.LIVEKIT_API_SECRET || 'secret';
 const livekitSvc = new RoomServiceClient(livekitHttpUrl, apiKey, apiSecret);
 const voice = new VoiceDirector(livekitHttpUrl, livekitWsUrl, apiKey, apiSecret);
 
-const roomName = 'AB12CD';
 const engine = new WerewolfEngine();
 const clients = new Map<string, WebSocket>();
 
