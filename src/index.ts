@@ -11,7 +11,6 @@ const apiKey = process.env.LIVEKIT_API_KEY || 'devkey';
 const apiSecret = process.env.LIVEKIT_API_SECRET || 'secret';
 
 const livekitSvc = new RoomServiceClient(livekitHttpUrl, apiKey, apiSecret);
-const voice = new VoiceDirector(livekitHttpUrl, livekitWsUrl, apiKey, apiSecret);
 
 const engine = new WerewolfEngine();
 const clients = new Map<string, WebSocket>();
@@ -24,8 +23,6 @@ function broadcast(op: string, d: unknown) {
 }
 
 engine.on('phase', ({ phase, endsAt, round }) => {
-  if (phase === 'NIGHT') voice.wolvesOnly(roomName, engine.wolvesAlive()).catch(() => {});
-  if (phase === 'DISCUSSION') voice.apply(roomName, { channel: 'DAY', allowed: engine.aliveIds() }).catch(() => {});
   broadcast('ww.phase', { phase, endsAt, round });
 });
 
